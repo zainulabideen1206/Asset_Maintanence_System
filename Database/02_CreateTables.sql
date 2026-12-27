@@ -261,3 +261,9 @@ CREATE TABLE AuditLog (
     Details NVARCHAR(300) NOT NULL,
     ActionDate DATETIME NOT NULL DEFAULT GETDATE()
 );
+
+-- 21. SystemSettings table (stores Email OTP SMTP configuration)
+CREATE TABLE SystemSettings (
+    SettingKey NVARCHAR(60) PRIMARY KEY,
+    SettingValue NVARCHAR(300) NOT NULL
+);

@@ -7,11 +7,15 @@ namespace PlazaManagementSystem.Forms.Controls
     {
         private readonly AuthRepository _repo = new AuthRepository();
 
-        private DataGridView gridUsers, gridOtpLog;
+        private DataGridView gridUsers, gridOtpLog, gridAuditLog;
         private TextBox txtName, txtPhone, txtEmail, txtUsername, txtPassword;
         private ComboBox cmbRole;
         private CheckBox chkActive;
         private int _selectedUserId = 0, _selectedPersonId = 0;
+
+        // Email OTP SMTP controls
+        private CheckBox chkEnableEmailOtp;
+        private TextBox txtSmtpEmail, txtSmtpAppPassword, txtTestRecipient;
 
         public UserManagementControl()
         {
@@ -28,6 +32,8 @@ namespace PlazaManagementSystem.Forms.Controls
             TabControl tabs = new TabControl { Dock = DockStyle.Fill, Font = Theme.FontBodyBold };
             tabs.TabPages.Add(BuildUsersTab());
             tabs.TabPages.Add(BuildOtpLogTab());
+            tabs.TabPages.Add(BuildAuditLogTab());
+            tabs.TabPages.Add(BuildEmailOtpSettingsTab());
             Controls.Add(tabs);
         }
 
@@ -107,6 +113,86 @@ namespace PlazaManagementSystem.Forms.Controls
             return page;
         }
 
+        private TabPage BuildAuditLogTab()
+        {
+            TabPage page = new TabPage("Payment Trigger Audit Log") { BackColor = Theme.PageBg, Padding = new Padding(10) };
+            Panel top = new Panel { Dock = DockStyle.Top, Height = 44 };
+            Button btnRefresh = Theme.CreateButton("↻ Refresh Trigger Log", Theme.Primary, 175, 32);
+            btnRefresh.Location = new Point(0, 4);
+            btnRefresh.Click += (s, e) => gridAuditLog.DataSource = _repo.GetAuditLog();
+            top.Controls.Add(btnRefresh);
+
+            gridAuditLog = new DataGridView { Dock = DockStyle.Fill };
+            Theme.StyleDataGrid(gridAuditLog);
+            page.Controls.Add(gridAuditLog);
+            page.Controls.Add(top);
+            return page;
+        }
+
+        private TabPage BuildEmailOtpSettingsTab()
+        {
+            TabPage page = new TabPage("Email OTP Settings (Gmail SMTP)") { BackColor = Theme.PageBg, Padding = new Padding(16) };
+            Panel card = Theme.CreateCardPanel();
+            card.Dock = DockStyle.Top;
+            card.Height = 290;
+
+            card.Controls.Add(new Label
+            {
+                Text = "Configure Live Gmail SMTP for 6-Digit OTP Emails",
+                Font = Theme.FontSection,
+                ForeColor = Theme.TextDark,
+                Location = new Point(18, 16),
+                AutoSize = true
+            });
+
+            chkEnableEmailOtp = new CheckBox
+            {
+                Text = "Enable Live Email OTP Delivery (via smtp.gmail.com:587)",
+                Font = Theme.FontBodyBold,
+                Location = new Point(18, 52),
+                AutoSize = true
+            };
+            card.Controls.Add(chkEnableEmailOtp);
+
+            card.Controls.Add(At(Theme.CreateLabel("Sender Gmail Address *", true), 18, 88));
+            txtSmtpEmail = Theme.CreateTextBox(340); txtSmtpEmail.Location = new Point(18, 110); card.Controls.Add(txtSmtpEmail);
+
+            card.Controls.Add(At(Theme.CreateLabel("Gmail 16-Character App Password *", true), 380, 88));
+            txtSmtpAppPassword = Theme.CreateTextBox(280); txtSmtpAppPassword.Location = new Point(380, 110); txtSmtpAppPassword.UseSystemPasswordChar = true; card.Controls.Add(txtSmtpAppPassword);
+
+            card.Controls.Add(At(Theme.CreateLabel("Test Recipient Email", true), 18, 154));
+            txtTestRecipient = Theme.CreateTextBox(340); txtTestRecipient.Text = "rasoolhasnat866@gmail.com"; txtTestRecipient.Location = new Point(18, 176); card.Controls.Add(txtTestRecipient);
+
+            Button btnSaveEmail = Theme.CreateButton("Save SMTP Settings", Theme.Primary, 170, 36);
+            btnSaveEmail.Location = new Point(18, 224);
+            btnSaveEmail.Click += (s, e) =>
+            {
+                _repo.SaveEmailSettings(chkEnableEmailOtp.Checked, txtSmtpEmail.Text, txtSmtpAppPassword.Text);
+                MessageBox.Show("Email OTP settings saved to database!", "Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            };
+            card.Controls.Add(btnSaveEmail);
+
+            Button btnTestEmail = Theme.CreateButton("Save & Send Test Email", Theme.AccentBlue, 195, 36);
+            btnTestEmail.Location = new Point(200, 224);
+            btnTestEmail.Click += (s, e) =>
+            {
+                try
+                {
+                    _repo.SaveEmailSettings(chkEnableEmailOtp.Checked, txtSmtpEmail.Text, txtSmtpAppPassword.Text);
+                    new OtpService().SendTestEmail(txtTestRecipient.Text.Trim(), txtSmtpEmail.Text.Trim(), txtSmtpAppPassword.Text.Trim());
+                    MessageBox.Show($"Test OTP email sent to {txtTestRecipient.Text}!", "SMTP Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("SMTP Test Failed:\n" + ex.Message, "SMTP Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            };
+            card.Controls.Add(btnTestEmail);
+
+            page.Controls.Add(card);
+            return page;
+        }
+
         private void LoadAll()
         {
             cmbRole.DataSource = _repo.GetRoles();
@@ -117,6 +203,12 @@ namespace PlazaManagementSystem.Forms.Controls
             Theme.HideColumns(gridUsers, "PersonID", "RoleID");
 
             gridOtpLog.DataSource = _repo.GetOtpAuditLog();
+            gridAuditLog.DataSource = _repo.GetAuditLog();
+
+            var (enabled, senderEmail, appPwd) = _repo.GetEmailSettings();
+            chkEnableEmailOtp.Checked = enabled;
+            txtSmtpEmail.Text = senderEmail;
+            txtSmtpAppPassword.Text = appPwd;
         }
 
         private void BtnAdd_Click(object sender, EventArgs e)

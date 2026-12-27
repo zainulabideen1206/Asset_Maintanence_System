@@ -31,19 +31,24 @@ namespace PlazaManagementSystem.Services
             string otpCode = RandomNumberGenerator.GetInt32(100000, 999999).ToString();
             DateTime expiresAt = DateTime.Now.AddMinutes(ExpiryMinutes);
 
+            var (dbEnabled, dbSenderEmail, dbAppPassword) = _authRepo.GetEmailSettings();
+            bool emailEnabled = dbEnabled || EnableEmailOtp;
+            string senderEmail = !string.IsNullOrWhiteSpace(dbSenderEmail) ? dbSenderEmail : SenderEmail;
+            string appPassword = !string.IsNullOrWhiteSpace(dbAppPassword) ? dbAppPassword : SenderAppPassword;
+
             string sentTo = !string.IsNullOrWhiteSpace(user.Email) ? user.Email : user.Phone;
             string channel = "On-Screen Demo OTP";
             string message = $"A 6-digit OTP has been generated (valid for {ExpiryMinutes} minutes).";
 
             // Try real SMTP email if enabled and configured
-            if (EnableEmailOtp &&
-                !string.IsNullOrWhiteSpace(SenderEmail) &&
-                !string.IsNullOrWhiteSpace(SenderAppPassword) &&
+            if (emailEnabled &&
+                !string.IsNullOrWhiteSpace(senderEmail) &&
+                !string.IsNullOrWhiteSpace(appPassword) &&
                 !string.IsNullOrWhiteSpace(user.Email))
             {
                 try
                 {
-                    SendEmailOtp(user.Email, user.FullName, otpCode, purpose);
+                    SendEmailOtp(user.Email, user.FullName, otpCode, purpose, senderEmail, appPassword);
                     channel = "Email SMTP";
                     message = $"OTP sent to {MaskEmail(user.Email)}. Valid for {ExpiryMinutes} minutes.";
                 }
@@ -63,8 +68,13 @@ namespace PlazaManagementSystem.Services
                 DeliveryChannel = channel,
                 SentTo = sentTo,
                 ExpiresAt = expiresAt,
-                GeneratedOtpForDemo = DemoModeShowOtpOnScreen || !EnableEmailOtp ? otpCode : ""
+                GeneratedOtpForDemo = DemoModeShowOtpOnScreen || !emailEnabled || channel.Contains("Fallback") ? otpCode : ""
             };
+        }
+
+        public void SendTestEmail(string recipientEmail, string senderEmail, string appPassword)
+        {
+            SendEmailOtp(recipientEmail, "Admin", "123456", "SMTP Test", senderEmail, appPassword);
         }
 
         public bool VerifyOtp(int userId, string enteredOtp, string purpose, out string message)
@@ -77,11 +87,11 @@ namespace PlazaManagementSystem.Services
             return _authRepo.VerifyOtp(userId, enteredOtp.Trim(), purpose, MaxAttempts, out message);
         }
 
-        private void SendEmailOtp(string recipientEmail, string fullName, string otpCode, string purpose)
+        private void SendEmailOtp(string recipientEmail, string fullName, string otpCode, string purpose, string senderEmail, string appPassword)
         {
             using (MailMessage mail = new MailMessage())
             {
-                mail.From = new MailAddress(SenderEmail, SenderName);
+                mail.From = new MailAddress(senderEmail, SenderName);
                 mail.To.Add(recipientEmail);
                 mail.Subject = $"Plaza Management System - Your {purpose} OTP Code";
                 mail.Body =
@@ -95,7 +105,7 @@ namespace PlazaManagementSystem.Services
                 using (SmtpClient smtp = new SmtpClient(SmtpHost, SmtpPort))
                 {
                     smtp.EnableSsl = true;
-                    smtp.Credentials = new NetworkCredential(SenderEmail, SenderAppPassword);
+                    smtp.Credentials = new NetworkCredential(senderEmail, appPassword);
                     smtp.Timeout = 10000;
                     smtp.Send(mail);
                 }

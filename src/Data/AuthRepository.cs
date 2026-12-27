@@ -199,6 +199,57 @@ namespace PlazaManagementSystem.Data
             return DbConnection.ExecuteQuery(sql);
         }
 
+        public DataTable GetAuditLog()
+        {
+            return DbConnection.ExecuteQuery("SELECT TOP 100 AuditID, TableName, ActionType, RecordID, Details, ActionDate FROM AuditLog ORDER BY AuditID DESC");
+        }
+
+        public void RegisterStandardUser(string fullName, string phone, string email, string username, string plainPassword)
+        {
+            object roleObj = DbConnection.ExecuteScalar("SELECT RoleID FROM Role WHERE RoleName = 'User'");
+            int roleId = roleObj == null || roleObj == DBNull.Value ? 4 : Convert.ToInt32(roleObj);
+            CreateUser(fullName, phone, email, username, plainPassword, roleId);
+        }
+
+        public (bool enabled, string senderEmail, string appPassword) GetEmailSettings()
+        {
+            DataTable dt = DbConnection.ExecuteQuery("SELECT SettingKey, SettingValue FROM SystemSettings");
+            bool enabled = false;
+            string email = "rasoolhasnat866@gmail.com";
+            string appPwd = "";
+            foreach (DataRow r in dt.Rows)
+            {
+                string key = r["SettingKey"].ToString();
+                string val = r["SettingValue"].ToString();
+                if (key == "EmailOtpEnabled") enabled = val == "1" || val.Equals("true", StringComparison.OrdinalIgnoreCase);
+                else if (key == "SenderEmail") email = val;
+                else if (key == "SenderAppPassword") appPwd = val;
+            }
+            return (enabled, email, appPwd);
+        }
+
+        public void SaveEmailSettings(bool enabled, string senderEmail, string appPassword)
+        {
+            SaveSetting("EmailOtpEnabled", enabled ? "1" : "0");
+            SaveSetting("SenderEmail", senderEmail?.Trim() ?? "");
+            SaveSetting("SenderAppPassword", appPassword?.Trim() ?? "");
+        }
+
+        private void SaveSetting(string key, string value)
+        {
+            int updated = DbConnection.ExecuteNonQuery(
+                "UPDATE SystemSettings SET SettingValue = @Val WHERE SettingKey = @Key",
+                DbConnection.Param("@Val", value),
+                DbConnection.Param("@Key", key));
+            if (updated == 0)
+            {
+                DbConnection.ExecuteNonQuery(
+                    "INSERT INTO SystemSettings (SettingKey, SettingValue) VALUES (@Key, @Val)",
+                    DbConnection.Param("@Key", key),
+                    DbConnection.Param("@Val", value));
+            }
+        }
+
         public void CreateUser(string fullName, string phone, string email, string username, string plainPassword, int roleId)
         {
             string hash = PasswordHelper.HashPassword(plainPassword);

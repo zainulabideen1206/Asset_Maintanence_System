@@ -180,20 +180,23 @@ VALUES
 -- 16. Roles
 INSERT INTO Role (RoleName, Description)
 VALUES
-    ('Admin', 'Full access to all plaza modules, reports, notices and user accounts'),
-    ('Accounts', 'Access to billing, invoices, payments, tenant leases and financial reports'),
-    ('Maintenance', 'Access to maintenance requests, staff assignments, availability and complaints');
+    ('Admin', 'Full access to Admin Panel, all plaza modules, reports, notices and user accounts'),
+    ('Accounts', 'Access to User Panel with billing, invoices, payments and tenant leases'),
+    ('Maintenance', 'Access to User Panel with maintenance requests, staff assignments and complaints'),
+    ('User', 'Standard Tenant / Plaza User access to submit & track maintenance requests, complaints and view notices');
 
 -- 17. User Accounts (REAL salted SHA-256 hashes - NEVER plain text!)
 -- Demo credentials:
---   admin       / Admin@123
---   accounts    / Accounts@123
---   maintenance / Maint@123
+--   admin       / Admin@123     (opens Admin Panel)
+--   accounts    / Accounts@123  (opens User Panel - Accounts)
+--   maintenance / Maint@123     (opens User Panel - Maintenance)
+--   tenant1     / Tenant@123    (opens User Panel - Tenant/User)
 INSERT INTO UserAccount (PersonID, Username, PasswordHash, RoleID, IsActive)
 VALUES
     (11, 'admin', 'PMS2026ADMIN01:6E3445B1FB35EEF0DAE0A4F6F27BB947E8BD29FFFD99E99DF53CB28D629B4686', 1, 1),
     (12, 'accounts', 'PMS2026ACCNT02:57F98DB307A1AA29175C782D1B0555D7011E9FF930E135894CF6F956BFEC55F5', 2, 1),
-    (13, 'maintenance', 'PMS2026MAINT03:B1CF4E19AA250606C8B54D9A50DF01C513E472100EA5E48772EF2AEDC181985C', 3, 1);
+    (13, 'maintenance', 'PMS2026MAINT03:B1CF4E19AA250606C8B54D9A50DF01C513E472100EA5E48772EF2AEDC181985C', 3, 1),
+    (4,  'tenant1', 'PMS2026USER004:F4E4617C1667722F45D6DF28CC6127B99716C46441F84D6E1904019DA59C9E98', 4, 1);
 
 -- 18. Notices
 INSERT INTO Notice (Title, NoticeType, NoticeText, IssueDate, ExpiryDate, PublishedByUserID, IsActive)

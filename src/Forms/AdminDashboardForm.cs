@@ -4,7 +4,8 @@ using PlazaManagementSystem.Services;
 
 namespace PlazaManagementSystem.Forms
 {
-    public class MainDashboardForm : Form
+    // Strictly Admin-Only Panel: only users with Role = 'Admin' can open this form.
+    public class AdminDashboardForm : Form
     {
         private Panel sidebar;
         private Panel contentPanel;
@@ -12,21 +13,23 @@ namespace PlazaManagementSystem.Forms
         private Button _activeButton;
         private readonly List<Button> _navButtons = new List<Button>();
 
-        public MainDashboardForm()
+        public AdminDashboardForm()
         {
+            if (!SessionManager.IsAdmin)
+                throw new UnauthorizedAccessException("Access Denied: Only Administrators can access the Admin Panel.");
+
             InitializeLayout();
-            NavigateTo("Dashboard", () => new DashboardControl());
+            NavigateTo("Admin Dashboard", () => new DashboardControl());
         }
 
         private void InitializeLayout()
         {
-            Text = $"Plaza Management System  —  {SessionManager.DisplayName} ({SessionManager.RoleName})";
+            Text = $"ADMIN PANEL  —  Plaza Management System ({SessionManager.DisplayName})";
             Size = new Size(1240, 760);
             MinimumSize = new Size(1060, 660);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Theme.PageBg;
 
-            // Left Sidebar
             sidebar = new Panel
             {
                 Dock = DockStyle.Left,
@@ -37,22 +40,21 @@ namespace PlazaManagementSystem.Forms
             Panel brandBox = new Panel { Dock = DockStyle.Top, Height = 82, BackColor = Color.FromArgb(16, 26, 44) };
             brandBox.Controls.Add(new Label
             {
-                Text = "PLAZA PMS",
-                Font = new Font("Segoe UI", 15F, FontStyle.Bold),
+                Text = "ADMIN PANEL",
+                Font = new Font("Segoe UI", 14.5F, FontStyle.Bold),
                 ForeColor = Color.White,
                 Location = new Point(18, 18),
                 AutoSize = true
             });
             brandBox.Controls.Add(new Label
             {
-                Text = "Al-Rehman Commercial Plaza",
+                Text = "Full Plaza Administration",
                 Font = Theme.FontSmall,
                 ForeColor = Color.FromArgb(94, 234, 212),
                 Location = new Point(19, 46),
                 AutoSize = true
             });
 
-            // Bottom User & Logout Panel
             Panel userBox = new Panel { Dock = DockStyle.Bottom, Height = 104, BackColor = Color.FromArgb(16, 26, 44), Padding = new Padding(12) };
             userBox.Controls.Add(new Label
             {
@@ -64,7 +66,7 @@ namespace PlazaManagementSystem.Forms
             });
             userBox.Controls.Add(new Label
             {
-                Text = $"Role: {SessionManager.RoleName}  •  OTP Verified",
+                Text = "Role: Admin  •  OTP Verified",
                 Font = new Font("Segoe UI", 8F),
                 ForeColor = Color.FromArgb(94, 234, 212),
                 Location = new Point(14, 30),
@@ -84,7 +86,6 @@ namespace PlazaManagementSystem.Forms
             userBox.Controls.Add(btnChangePwd);
             userBox.Controls.Add(btnLogout);
 
-            // Scrollable nav menu
             FlowLayoutPanel navFlow = new FlowLayoutPanel
             {
                 Dock = DockStyle.Fill,
@@ -95,22 +96,20 @@ namespace PlazaManagementSystem.Forms
                 BackColor = Theme.SidebarBg
             };
 
-            // Role-Based Menu Items (Module 9 RBAC)
-            AddNavButton(navFlow, "  Dashboard", "Dashboard", () => new DashboardControl(), true);
-            AddNavButton(navFlow, "  Plazas, Floors & Shops", "Plazas, Floors & Shops", () => new PlazaShopControl(), SessionManager.CanManagePlazas);
-            AddNavButton(navFlow, "  Tenants, Owners & Leases", "Tenants, Owners & Leases", () => new TenantLeaseControl(), SessionManager.CanManageLeases);
-            AddNavButton(navFlow, "  Billing & Payments", "Billing & Payments", () => new BillingControl(), SessionManager.CanManageBilling);
-            AddNavButton(navFlow, "  Staff & Availability", "Staff & Availability", () => new StaffControl(), SessionManager.CanManageStaff);
-            AddNavButton(navFlow, "  Maintenance & Repairs", "Maintenance & Repairs", () => new MaintenanceControl(), SessionManager.CanManageMaintenance);
-            AddNavButton(navFlow, "  Complaints & Notices", "Complaints & Notices", () => new ComplaintNoticeControl(), true);
-            AddNavButton(navFlow, "  Reports & Analytics", "Reports & Analytics", () => new ReportsControl(), SessionManager.CanViewReports);
-            AddNavButton(navFlow, "  User Accounts & OTP Log", "User Accounts & OTP Log", () => new UserManagementControl(), SessionManager.CanManageUsers);
+            AddNavButton(navFlow, "  Dashboard & KPIs", "Admin Dashboard", () => new DashboardControl());
+            AddNavButton(navFlow, "  Plazas, Floors & Shops", "Plazas, Floors & Shops", () => new PlazaShopControl());
+            AddNavButton(navFlow, "  Tenants, Owners & Leases", "Tenants, Owners & Leases", () => new TenantLeaseControl());
+            AddNavButton(navFlow, "  Billing & Payments", "Billing & Payments", () => new BillingControl());
+            AddNavButton(navFlow, "  Staff & Availability", "Staff & Availability", () => new StaffControl());
+            AddNavButton(navFlow, "  Maintenance & Repairs", "Maintenance & Repairs", () => new MaintenanceControl());
+            AddNavButton(navFlow, "  Complaints & Notices", "Complaints & Notices", () => new ComplaintNoticeControl());
+            AddNavButton(navFlow, "  Reports & Analytics", "Reports & Analytics", () => new ReportsControl());
+            AddNavButton(navFlow, "  Users, OTP & Email SMTP", "Users, OTP & Audit Log", () => new UserManagementControl());
 
             sidebar.Controls.Add(navFlow);
             sidebar.Controls.Add(userBox);
             sidebar.Controls.Add(brandBox);
 
-            // Top Header Bar
             Panel header = new Panel
             {
                 Dock = DockStyle.Top,
@@ -121,7 +120,7 @@ namespace PlazaManagementSystem.Forms
 
             lblPageTitle = new Label
             {
-                Text = "Dashboard",
+                Text = "Admin Dashboard",
                 Font = Theme.FontTitle,
                 ForeColor = Theme.TextDark,
                 Location = new Point(20, 14),
@@ -142,22 +141,15 @@ namespace PlazaManagementSystem.Forms
             header.Controls.Add(lblPageTitle);
             header.Controls.Add(lblDate);
 
-            // Main Content Area
-            contentPanel = new Panel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = Theme.PageBg
-            };
+            contentPanel = new Panel { Dock = DockStyle.Fill, BackColor = Theme.PageBg };
 
             Controls.Add(contentPanel);
             Controls.Add(header);
             Controls.Add(sidebar);
         }
 
-        private void AddNavButton(FlowLayoutPanel parent, string text, string title, Func<UserControl> factory, bool allowed)
+        private void AddNavButton(FlowLayoutPanel parent, string text, string title, Func<UserControl> factory)
         {
-            if (!allowed) return;
-
             Button btn = new Button
             {
                 Text = text,
@@ -181,15 +173,12 @@ namespace PlazaManagementSystem.Forms
 
             _navButtons.Add(btn);
             parent.Controls.Add(btn);
-
-            if (_activeButton == null)
-                SetActiveButton(btn);
+            if (_activeButton == null) SetActiveButton(btn);
         }
 
         private void SetActiveButton(Button btn)
         {
-            foreach (Button b in _navButtons)
-                b.BackColor = Theme.SidebarBg;
+            foreach (Button b in _navButtons) b.BackColor = Theme.SidebarBg;
             btn.BackColor = Theme.SidebarActive;
             _activeButton = btn;
         }
@@ -198,8 +187,7 @@ namespace PlazaManagementSystem.Forms
         {
             lblPageTitle.Text = title;
             contentPanel.SuspendLayout();
-            foreach (Control old in contentPanel.Controls)
-                old.Dispose();
+            foreach (Control old in contentPanel.Controls) old.Dispose();
             contentPanel.Controls.Clear();
 
             UserControl view = factory();
@@ -212,7 +200,7 @@ namespace PlazaManagementSystem.Forms
         {
             using (Form dlg = new Form())
             {
-                dlg.Text = "Change My Password";
+                dlg.Text = "Change Admin Password";
                 dlg.Size = new Size(380, 230);
                 dlg.StartPosition = FormStartPosition.CenterParent;
                 dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -229,11 +217,8 @@ namespace PlazaManagementSystem.Forms
                 btnSave.Location = new Point(20, 144);
                 btnSave.Click += (s, ev) =>
                 {
-                    if (!ValidationHelper.IsStrongPassword(txtNew.Text, out string msg))
-                    { MessageBox.Show(msg); return; }
-                    if (txtNew.Text != txtConf.Text)
-                    { MessageBox.Show("Passwords do not match."); return; }
-
+                    if (!ValidationHelper.IsStrongPassword(txtNew.Text, out string msg)) { MessageBox.Show(msg); return; }
+                    if (txtNew.Text != txtConf.Text) { MessageBox.Show("Passwords do not match."); return; }
                     new AuthRepository().UpdatePassword(SessionManager.CurrentUser.UserID, txtNew.Text);
                     MessageBox.Show("Password updated successfully!", "Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     dlg.Close();

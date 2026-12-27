@@ -84,14 +84,15 @@ namespace PlazaManagementSystem.Forms
 
             Label lblDemoText = new Label
             {
-                Text = "Admin:       admin  /  Admin@123\n" +
-                       "Accounts:    accounts  /  Accounts@123\n" +
-                       "Maintenance: maintenance  /  Maint@123\n\n" +
+                Text = "Admin Panel: admin / Admin@123\n" +
+                       "User Panel:  tenant1 / Tenant@123\n" +
+                       "Accounts:    accounts / Accounts@123\n" +
+                       "Maintenance: maintenance / Maint@123\n\n" +
                        "Step 2 verifies a 6-digit OTP code.",
-                Font = new Font("Consolas", 8.4F),
+                Font = new Font("Consolas", 8.2F),
                 ForeColor = Color.White,
-                Location = new Point(12, 36),
-                Size = new Size(275, 86)
+                Location = new Point(12, 34),
+                Size = new Size(275, 92)
             };
 
             demoBox.Controls.Add(lblDemoText);
@@ -201,16 +202,30 @@ namespace PlazaManagementSystem.Forms
             };
 
             btnLogin = Theme.CreateButton("Continue to OTP Verification  →", Theme.Primary, 340, 42);
-            btnLogin.Location = new Point(50, 318);
+            btnLogin.Location = new Point(50, 314);
             btnLogin.Click += BtnLogin_Click;
+
+            LinkLabel lnkRegister = new LinkLabel
+            {
+                Text = "New Plaza User / Tenant? Register Account",
+                Font = Theme.FontSmall,
+                LinkColor = Theme.PrimaryDark,
+                Location = new Point(50, 364),
+                AutoSize = true
+            };
+            lnkRegister.LinkClicked += (s, e) =>
+            {
+                using (RegisterUserForm rf = new RegisterUserForm())
+                    rf.ShowDialog(this);
+            };
 
             lblStatus = new Label
             {
                 Text = "",
                 Font = Theme.FontSmall,
                 ForeColor = Theme.Danger,
-                Location = new Point(50, 372),
-                Size = new Size(340, 40)
+                Location = new Point(50, 386),
+                Size = new Size(340, 36)
             };
 
             Label lblSecurity = new Label
@@ -224,6 +239,7 @@ namespace PlazaManagementSystem.Forms
 
             rightPanel.Controls.Add(lblSecurity);
             rightPanel.Controls.Add(lblStatus);
+            rightPanel.Controls.Add(lnkRegister);
             rightPanel.Controls.Add(btnLogin);
             rightPanel.Controls.Add(lnkForgot);
             rightPanel.Controls.Add(chkShowPass);
@@ -274,9 +290,15 @@ namespace PlazaManagementSystem.Forms
                         SessionManager.StartSession(user);
 
                         Hide();
-                        using (MainDashboardForm main = new MainDashboardForm())
+                        if (SessionManager.IsAdmin)
                         {
-                            main.ShowDialog();
+                            using (AdminDashboardForm adminPanel = new AdminDashboardForm())
+                                adminPanel.ShowDialog();
+                        }
+                        else
+                        {
+                            using (UserPortalForm userPanel = new UserPortalForm())
+                                userPanel.ShowDialog();
                         }
 
                         // Returned from logout
