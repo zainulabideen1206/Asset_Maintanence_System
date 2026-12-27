@@ -56,7 +56,7 @@ VALUES
     ('Hamza Raza', '0312-8877665', 'hamza.it@example.com', 'Wapda Town, Lahore', '35201-8899001-1', 1),
     ('Sana Khalid', '0345-2233441', 'sana.consult@example.com', 'Shadman, Lahore', '35201-9900112-2', 1),
     ('Zeeshan Malik', '0300-6677112', 'zeeshan.edu@example.com', 'Allama Iqbal Town, Lahore', '35201-1011223-1', 1),
-    ('Zain Ul Abideen', '0300-1234567', 'admin@alrehmanplaza.pk', 'Gulberg III, Lahore', '35202-7700112-1', 1),
+    ('Zain Ul Abideen', '0300-1234567', 'rasoolhasnat866@gmail.com', 'Gulberg III, Lahore', '35202-7700112-1', 1),
     ('Abuzar Ghaffari', '0321-2345678', 'accounts@alrehmanplaza.pk', 'Model Town, Lahore', '35202-7700113-1', 1),
     ('Hasnat Rasool', '0333-3456789', 'maintenance@alrehmanplaza.pk', 'Garden Town, Lahore', '35202-7700114-1', 1),
     ('Imran Ali', '0305-4567890', 'imran.plumber@alrehmanplaza.pk', 'Ichhra, Lahore', '35202-7700115-1', 1),

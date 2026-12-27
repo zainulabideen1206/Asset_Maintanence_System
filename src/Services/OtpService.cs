@@ -16,11 +16,11 @@ namespace PlazaManagementSystem.Services
         public const int ResendCooldownSeconds = 30;
         public const bool DemoModeShowOtpOnScreen = true;
 
-        // Optional Email SMTP settings (set EnableEmailOtp = true to send real emails)
+        // Optional Email SMTP settings (enter Gmail App Password to send real emails)
         public const bool EnableEmailOtp = false;
         private const string SmtpHost = "smtp.gmail.com";
         private const int SmtpPort = 587;
-        private const string SenderEmail = "";
+        private const string SenderEmail = "rasoolhasnat866@gmail.com";
         private const string SenderAppPassword = "";
         private const string SenderName = "Al-Rehman Plaza Management";
 
