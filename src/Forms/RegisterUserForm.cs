@@ -8,6 +8,7 @@ namespace PlazaManagementSystem.Forms
         private readonly AuthRepository _repo = new AuthRepository();
         private TextBox txtName, txtPhone, txtEmail, txtUsername, txtPassword, txtConfirm;
         private Label lblStatus;
+        public string RegisteredUsername { get; private set; } = "";
 
         public RegisterUserForm()
         {
@@ -79,8 +80,10 @@ namespace PlazaManagementSystem.Forms
             try
             {
                 _repo.RegisterStandardUser(txtName.Text, txtPhone.Text, txtEmail.Text, txtUsername.Text, txtPassword.Text);
-                MessageBox.Show("Account registered! You can now sign in with 2FA OTP verification.",
+                RegisteredUsername = txtUsername.Text.Trim();
+                MessageBox.Show("Account registered and saved in SQL Server! You can now sign in with your credentials and 2FA OTP.",
                     "Registration Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                DialogResult = DialogResult.OK;
                 Close();
             }
             catch (Exception ex)

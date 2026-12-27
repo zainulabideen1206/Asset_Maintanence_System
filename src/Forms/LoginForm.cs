@@ -200,22 +200,23 @@ namespace PlazaManagementSystem.Forms
                 }
             };
 
-            btnLogin = Theme.CreateButton("Continue to OTP Verification  →", Theme.Primary, 340, 42);
+            btnLogin = Theme.CreateButton("Sign In & Verify OTP  →", Theme.Primary, 215, 42);
             btnLogin.Location = new Point(50, 314);
             btnLogin.Click += BtnLogin_Click;
 
-            LinkLabel lnkRegister = new LinkLabel
-            {
-                Text = "New Plaza User / Tenant? Register Account",
-                Font = Theme.FontSmall,
-                LinkColor = Theme.PrimaryDark,
-                Location = new Point(50, 364),
-                AutoSize = true
-            };
-            lnkRegister.LinkClicked += (s, e) =>
+            Button btnSignUp = Theme.CreateButton("Sign Up", Theme.AccentBlue, 115, 42);
+            btnSignUp.Location = new Point(275, 314);
+            btnSignUp.Click += (s, e) =>
             {
                 using (RegisterUserForm rf = new RegisterUserForm())
-                    rf.ShowDialog(this);
+                {
+                    if (rf.ShowDialog(this) == DialogResult.OK && !string.IsNullOrWhiteSpace(rf.RegisteredUsername))
+                    {
+                        txtUsername.Text = rf.RegisteredUsername;
+                        txtPassword.Clear();
+                        txtPassword.Focus();
+                    }
+                }
             };
 
             lblStatus = new Label
@@ -223,8 +224,8 @@ namespace PlazaManagementSystem.Forms
                 Text = "",
                 Font = Theme.FontSmall,
                 ForeColor = Theme.Danger,
-                Location = new Point(50, 386),
-                Size = new Size(340, 36)
+                Location = new Point(50, 372),
+                Size = new Size(340, 40)
             };
 
             Label lblSecurity = new Label
@@ -238,7 +239,7 @@ namespace PlazaManagementSystem.Forms
 
             rightPanel.Controls.Add(lblSecurity);
             rightPanel.Controls.Add(lblStatus);
-            rightPanel.Controls.Add(lnkRegister);
+            rightPanel.Controls.Add(btnSignUp);
             rightPanel.Controls.Add(btnLogin);
             rightPanel.Controls.Add(lnkForgot);
             rightPanel.Controls.Add(chkShowPass);

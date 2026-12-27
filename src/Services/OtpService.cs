@@ -68,7 +68,7 @@ namespace PlazaManagementSystem.Services
                 DeliveryChannel = channel,
                 SentTo = sentTo,
                 ExpiresAt = expiresAt,
-                GeneratedOtpForDemo = DemoModeShowOtpOnScreen || !emailEnabled || channel.Contains("Fallback") ? otpCode : ""
+                GeneratedOtpForDemo = channel == "Email SMTP" ? "" : otpCode
             };
         }
 
