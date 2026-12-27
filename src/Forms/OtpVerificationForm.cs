@@ -115,7 +115,7 @@ namespace PlazaManagementSystem.Forms
 
             Label lblDemoHdr = new Label
             {
-                Text = "DEMO / LAB OTP DELIVERY (In production sent via Email/SMS):",
+                Text = "OTP DELIVERY STATUS (Email SMTP / Local Fallback):",
                 Font = new Font("Segoe UI", 7.8F, FontStyle.Bold),
                 ForeColor = Theme.PrimaryDark,
                 Location = new Point(10, 8),

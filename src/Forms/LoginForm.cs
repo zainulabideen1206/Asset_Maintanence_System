@@ -65,38 +65,37 @@ namespace PlazaManagementSystem.Forms
                 Size = new Size(295, 76)
             };
 
-            Panel demoBox = new Panel
+            Panel securityBox = new Panel
             {
                 Location = new Point(32, 275),
-                Size = new Size(295, 130),
+                Size = new Size(295, 126),
                 BackColor = Color.FromArgb(30, 48, 77),
                 Padding = new Padding(12)
             };
 
-            Label lblDemoTitle = new Label
+            Label lblSecTitle = new Label
             {
-                Text = "DEMO ACCOUNTS (OTP ENABLED)",
+                Text = "SECURITY & ACCESS CONTROL",
                 Font = new Font("Segoe UI", 8.2F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(94, 234, 212),
                 Location = new Point(12, 12),
                 AutoSize = true
             };
 
-            Label lblDemoText = new Label
+            Label lblSecText = new Label
             {
-                Text = "Admin Panel: admin / Admin@123\n" +
-                       "User Panel:  tenant1 / Tenant@123\n" +
-                       "Accounts:    accounts / Accounts@123\n" +
-                       "Maintenance: maintenance / Maint@123\n\n" +
-                       "Step 2 verifies a 6-digit OTP code.",
-                Font = new Font("Consolas", 8.2F),
+                Text = "• Salted SHA-256 Password Hashing\n" +
+                       "• 6-Digit Two-Factor OTP (5-Min Expiry)\n" +
+                       "• Separate Admin & User Panels\n" +
+                       "• OTP Audit Log & SQL Transactions",
+                Font = new Font("Segoe UI", 8.8F),
                 ForeColor = Color.White,
-                Location = new Point(12, 34),
-                Size = new Size(275, 92)
+                Location = new Point(12, 36),
+                Size = new Size(275, 84)
             };
 
-            demoBox.Controls.Add(lblDemoText);
-            demoBox.Controls.Add(lblDemoTitle);
+            securityBox.Controls.Add(lblSecText);
+            securityBox.Controls.Add(lblSecTitle);
 
             Label lblTeam = new Label
             {
@@ -108,7 +107,7 @@ namespace PlazaManagementSystem.Forms
             };
 
             leftPanel.Controls.Add(lblTeam);
-            leftPanel.Controls.Add(demoBox);
+            leftPanel.Controls.Add(securityBox);
             leftPanel.Controls.Add(lblDesc);
             leftPanel.Controls.Add(lblBrand);
             leftPanel.Controls.Add(lblBadge);
@@ -154,7 +153,7 @@ namespace PlazaManagementSystem.Forms
                 Width = 340,
                 Font = new Font("Segoe UI", 11F),
                 BorderStyle = BorderStyle.FixedSingle,
-                Text = "admin"
+                PlaceholderText = "Enter your username"
             };
 
             Label lblPass = new Label
